@@ -1,0 +1,1 @@
+{"name":"jace-santa-game","private":true,"type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build"},"dependencies":{"phaser":"^3.90.0"},"devDependencies":{"vite":"^7.0.0","typescript":"^5.9.0"}}
