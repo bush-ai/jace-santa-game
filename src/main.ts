@@ -5,6 +5,7 @@ const width = 1280
 const height = 720
 const assetUrl = (name: string) => `${import.meta.env.BASE_URL}${name}`
 type Image = Phaser.GameObjects.Image
+let instructionsSeen = false
 const obstacleTextures = ['obstacle-owl', 'obstacle-cloud', 'obstacle-snowball', 'obstacle-plane', 'obstacle-kite']
 const houseStyles = [
   { texture: 'house', width: 1, tint: 0xffffff, chimneyX: [0.71, 0.88], chimneyY: 0.055, bottom: 516 / 550 },
@@ -41,6 +42,7 @@ class Flight extends Phaser.Scene {
   private gameOver = false
   private lifePickup!: Phaser.GameObjects.Text
   private runSeconds = 0
+  private instructions: Phaser.GameObjects.Container | null = null
 
   preload() {
     for (const name of ['jace', 'jace-drinking', 'gift', 'house', 'cottage', 'townhouse', 'barn-house', 'moon', ...obstacleTextures]) {
@@ -67,6 +69,7 @@ class Flight extends Phaser.Scene {
     this.invulnerableUntil = 0
     this.gameOver = false
     this.runSeconds = 0
+    this.instructions = null
     this.landscape = [0, 1, 2].map(i =>
       this.add.image(i * width, 0, 'mountains').setOrigin(0)
         .setDisplaySize(width, height).setFlipX(i === 1))
@@ -91,6 +94,28 @@ class Flight extends Phaser.Scene {
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE') as typeof this.keys
     for (let i = 0; i < 3; i++) this.addObstacle(width + 350 + i * cfg.obstacleSpacing, [170, 390, 270][i])
     this.lifePickup = this.add.text(width + 3500, 200, '💖', { fontSize: '38px' }).setOrigin(0.5).setDepth(2)
+    if (!instructionsSeen) this.showInstructions()
+  }
+
+  private showInstructions() {
+    const backdrop = this.add.rectangle(0, 0, width, height, 0x071126, 0.82).setOrigin(0)
+    const panel = this.add.rectangle(width / 2, height / 2, 850, 485, 0x12294d, 0.98).setStrokeStyle(3, 0xe7c862)
+    const title = this.add.text(width / 2, 168, 'Jace Saves Christmas', { fontFamily: 'Arial', fontSize: '52px', fontStyle: 'bold', color: '#ffe69b' }).setOrigin(0.5)
+    const details = this.add.text(width / 2, 335,
+      'Deliver a present down every chimney!\n\nAvoid obstacles and houses — you have 3 lives.\nMiss a house and you lose a life. Collect hearts to recover.\n\nJace drinks every 15 seconds, making steering harder\nand the sleigh sway more.\n\nMove: Arrow keys or WASD     Throw: Space',
+      { fontFamily: 'Arial', fontSize: '25px', color: '#ffffff', align: 'center', lineSpacing: 3 }).setOrigin(0.5)
+    const start = this.add.text(width / 2, 522, 'Press SPACE or click here to start', { fontFamily: 'Arial', fontSize: '26px', fontStyle: 'bold', color: '#ffe69b', backgroundColor: '#284e78', padding: { x: 20, y: 12 } }).setOrigin(0.5).setInteractive({ useHandCursor: true })
+    start.on('pointerdown', () => this.startGame())
+    this.instructions = this.add.container(0, 0, [backdrop, panel, title, details, start]).setDepth(20)
+  }
+
+  private startGame() {
+    if (!this.instructions) return
+    this.instructions.destroy(true)
+    this.instructions = null
+    instructionsSeen = true
+    this.nextBeer = this.time.now + cfg.beerIntervalMs
+    this.nextDrop = this.time.now + 300
   }
 
   private addObstacle(x: number, y: number) {
@@ -105,6 +130,10 @@ class Flight extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
+    if (this.instructions) {
+      if (Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) this.startGame()
+      return
+    }
     if (this.gameOver) {
       if (Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) this.scene.restart()
       return
@@ -319,7 +348,7 @@ class Flight extends Phaser.Scene {
 
 const music = new Audio(assetUrl('music.mp3'))
 music.loop = true
-music.volume = 0.35
+music.volume = 0.5
 const musicToggle = document.querySelector<HTMLButtonElement>('#music-toggle')!
 const musicVolume = document.querySelector<HTMLInputElement>('#music-volume')!
 const focusGame = () => {

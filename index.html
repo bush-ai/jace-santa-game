@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jace Saves Christmas</title>
 <style>
-body{margin:0;background:#020c32}canvas{display:block}
+body{margin:0;background:#020c32}canvas{display:block}canvas:focus{outline:none}
 .music-controls{position:fixed;left:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(7,17,49,.85);color:white;font:14px Arial,sans-serif}
 .music-controls button{border:1px solid #a9c9ed;border-radius:6px;background:#17365e;color:white;padding:5px 9px;cursor:pointer}
 .music-controls input{width:90px;accent-color:#e7c862}
@@ -18,7 +18,7 @@ body{margin:0;background:#020c32}canvas{display:block}
 <div class="music-controls" role="group" aria-label="Background music controls">
   <button id="music-toggle" type="button" aria-pressed="false">Mute music</button>
   <label for="music-volume">Music</label>
-  <input id="music-volume" type="range" min="0" max="100" value="35" aria-label="Music volume">
+  <input id="music-volume" type="range" min="0" max="100" value="50" aria-label="Music volume">
 </div>
 <script type="module" src="/src/main.ts"></script>
 </body>
