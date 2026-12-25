@@ -351,6 +351,8 @@ music.loop = true
 music.volume = 0.5
 const musicToggle = document.querySelector<HTMLButtonElement>('#music-toggle')!
 const musicVolume = document.querySelector<HTMLInputElement>('#music-volume')!
+const musicMenu = document.querySelector<HTMLButtonElement>('#music-menu')!
+const musicPanel = document.querySelector<HTMLDivElement>('#music-panel')!
 const focusGame = () => {
   const canvas = document.querySelector<HTMLCanvasElement>('canvas')
   if (canvas) {
@@ -367,15 +369,27 @@ try {
 } catch { /* The game still works if browser storage is unavailable. */ }
 musicVolume.value = String(Math.round(music.volume * 100))
 const updateMusicButton = () => {
-  musicToggle.textContent = music.muted ? 'Unmute music' : 'Mute music'
+  const label = music.muted ? 'Unmute music' : music.paused ? 'Play music' : 'Mute music'
+  musicToggle.textContent = music.muted ? '🔇' : music.paused ? '▶' : '🔊'
+  musicToggle.setAttribute('aria-label', label)
+  musicToggle.title = label
   musicToggle.setAttribute('aria-pressed', String(music.muted))
+  musicVolume.hidden = music.muted
 }
 updateMusicButton()
 const startMusic = () => {
-  if (!music.muted && music.paused) void music.play().catch(() => {})
+  if (!music.muted && music.paused) void music.play().then(updateMusicButton).catch(updateMusicButton)
 }
+music.addEventListener('play', updateMusicButton)
+music.addEventListener('pause', updateMusicButton)
+musicMenu.addEventListener('click', event => {
+  musicPanel.hidden = !musicPanel.hidden
+  musicMenu.setAttribute('aria-expanded', String(!musicPanel.hidden))
+  if (event.detail > 0) focusGame()
+})
 musicToggle.addEventListener('click', event => {
-  music.muted = !music.muted
+  if (music.muted) music.muted = false
+  else if (!music.paused) music.muted = true
   updateMusicButton()
   try { localStorage.setItem('jace-music-muted', String(music.muted)) } catch { /* Storage is optional. */ }
   startMusic()
@@ -388,7 +402,13 @@ musicVolume.addEventListener('input', () => {
 })
 musicVolume.addEventListener('pointerup', focusGame)
 document.querySelector('.music-controls')!.addEventListener('keydown', event => event.stopPropagation())
-window.addEventListener('pointerdown', startMusic)
+window.addEventListener('pointerdown', event => {
+  if (!(event.target instanceof Element) || !event.target.closest('.music-controls')) {
+    musicPanel.hidden = true
+    musicMenu.setAttribute('aria-expanded', 'false')
+    startMusic()
+  }
+})
 window.addEventListener('keydown', startMusic)
 startMusic()
 
